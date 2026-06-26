@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: visa-free-map
+    env: static
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

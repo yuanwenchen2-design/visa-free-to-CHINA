@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026年中国公民免签及落地签国家地图</title>
+    <!-- 引入 ECharts (本地部署) -->
+    <script src="echarts.min.js"></script>
+    <!-- 引入世界地图数据 (本地部署) -->
+    <script src="world.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            background-color: #ffffff;
+            width: 100%;
+            padding: 24px 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            color: #333;
+            font-size: 26px;
+            font-weight: 700;
+        }
+
+        p.subtitle {
+            margin: 10px 0 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .highlight {
+            color: #e67e22;
+            font-weight: bold;
+        }
+
+        #map-container {
+            width: 95%;
+            height: 70vh;
+            min-height: 500px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+        }
+
+        .legend-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: #555;
+            background: #fff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid #eee;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .dot-yellow { background-color: #FFC107; } 
+        .dot-blue { background-color: #2196F3; }
+        .dot-red { background-color: #FF5252; }
+
+        .btn-container {
+            margin-bottom: 20px;
+        }
+
+        .share-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(33, 150, 243, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .share-btn:hover {
+            background-color: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .share-btn:active {
+            transform: translateY(0);
+        }
+
+        .note {
+            width: 90%;
+            max-width: 800px;
+            font-size: 12px;
+            color: #888;
+            margin-top: 20px;
+            padding-bottom: 40px;
+            line-height: 1.6;
+            text-align: left;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        
+        .note h3 {
+            margin-top: 0;
+            font-size: 14px;
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 20px; }
+            #map-container { height: 60vh; }
+            .legend-item { margin-bottom: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>2026年中国护照通行能力地图</h1>
+        <p class="subtitle">
+            <span class="highlight">黄色</span>：免签 (Visa Free) &nbsp;|&nbsp; 
+            <span class="highlight" style="color:#2196F3">蓝色</span>：落地签 (Visa on Arrival)
+        </p>
+    </div>
+
+    <div class="legend-container">
+        <div class="legend-item"><span class="dot dot-red"></span>中国 (China)</div>
+        <div class="legend-item"><span class="dot dot-yellow"></span>互免/单方面免签 (Visa Free)</div>
+        <div class="legend-item"><span class="dot dot-blue"></span>落地签 (Visa on Arrival)</div>
+    </div>
+
+    <div class="btn-container">
+        <button class="share-btn" onclick="saveMapImage()">
+            📸 保存地图分享给朋友
+        </button>
+    </div>
+
+    <div id="map-container"></div>
+
+    <div class="note">
+        <h3>📢 2026年政策更新备注：</h3>
+        <ul>
+            <li><strong>菲律宾</strong>：黄色。2026年1月16日起，经马尼拉/宿务机场入境可免签停留14天。</li>
+            <li><strong>土耳其</strong>：黄色。2026年1月2日起生效，每180天内可免签停留90天。</li>
+            <li><strong>柬埔寨</strong>：蓝色。常规为落地签；2026年6月-10月特定期间试行免签。</li>
+            <li><strong>越南</strong>：蓝色。主要为落地签/电子签；仅富国岛免签。</li>
+            <li><strong>韩国</strong>：灰色。仅济州岛免签（需直飞），不全境免签。</li>
+            <li><strong>古巴、赞比亚、贝宁、所罗门群岛</strong>：新增入黄色免签区域。</li>
+            <li><strong>重要提示</strong>：多数国家要求护照有效期需在6个月以上，且需备好往返机票及酒店订单。</li>
+        </ul>
+    </div>
+
+    <script>
+        var myChart = echarts.init(document.getElementById('map-container'));
+
+        // ================= 数据定义区域 (基于用户提供的最新列表) =================
+
+        // 1. 免签国家 (Visa Free) - 黄色
+        const visaFreeCountries = [
+            // --- 互免 ---
+            // 亚洲
+            'United Arab Emirates', 'Georgia', 'Kazakhstan', 'Qatar', 'Maldives', 
+            'Thailand', 'Singapore', 'Malaysia', 'Armenia', 'Azerbaijan', 'Uzbekistan',
+            // 欧洲
+            'San Marino', 'Serbia', 'Belarus', 'Bosnia and Herzegovina', 'Albania', 'Russia',
+            // 北美
+            'Bahamas', 'Grenada', 'Barbados', 'Dominica', 'Antigua and Barbuda',
+            // 南美
+            'Suriname',
+            // 非洲
+            'Seychelles', 'Mauritius',
+            // 大洋洲
+            'Fiji', 'Tonga', 'Samoa', 'Solomon Islands',
+
+            // --- 单方面免签 ---
+            // 亚洲
+            'Oman', 'Iran', 'Brunei', 'Turkey', 'Philippines', 
+            
+            // 非洲
+            'Morocco', 'Mozambique', 'Tunisia', 'Zambia', 'Angola', 'Benin',
+
+            // 北美
+            'Haiti', 'Saint Kitts and Nevis', 'Saint Lucia', 'Jamaica', 'Cuba',
+
+            // 大洋洲
+            'Micronesia', 'Kiribati' 
+        ];
+
+        // 2. 落地签国家 (Visa on Arrival) - 蓝色
+        const voaCountries = [
+            // 亚洲
+            'Bahrain', 'Timor-Leste', 'Cambodia', 'Laos', 'Lebanon', 'Bangladesh', 
+            'Nepal', 'Saudi Arabia', 'Turkmenistan', 'Indonesia', 'Jordan', 
+            'Vietnam', 'Myanmar',
+
+            // 非洲
+            'Egypt', 'Botswana', 'Burundi', 'Cape Verde', 'Zimbabwe', 'Comoros', 
+            'Rwanda', 'Madagascar', 'Sao Tome and Principe', 'Tanzania', 'Gabon', 
+            'Djibouti', 'Mauritania', 'Sierra Leone', 'Somalia',
+
+            // 美洲
+            'Bolivia', 'El Salvador'
+        ];
+
+        // 特殊备注字典
+        const specialNotes = {
+            'Philippines': '2026年1月16日起，经马尼拉/宿务机场入境免签14天',
+            'Turkey': '2026年1月2日起生效，停留90天',
+            'Vietnam': '全境落地签/电子签，仅富国岛免签30天',
+            'Cambodia': '6月-10月试行免签，其余时间落地签',
+            'South Korea': '仅限济州岛免签30天',
+            'Iraq': '仅限库尔德地区免签30天',
+            'Oman': '停留14天',
+            'Iran': '停留21天',
+            'Brunei': '停留14天'
+        };
+
+        // ================= 构建数据 =================
+
+        var dataMap = [
+            { name: 'China', value: 100, itemStyle: { areaColor: '#FF5252' }, region: '中国 (出发地)' }
+        ];
+
+        visaFreeCountries.forEach(country => {
+            dataMap.push({
+                name: country,
+                value: 1, 
+                itemStyle: { areaColor: '#FFC107' },
+                region: '免签 (Visa Free)'
+            });
+        });
+
+        voaCountries.forEach(country => {
+            dataMap.push({
+                name: country,
+                value: 2, 
+                itemStyle: { areaColor: '#2196F3' },
+                region: '落地签 (Visa on Arrival)'
+            });
+        });
+
+        // ================= 配置项 =================
+
+        var option = {
+            backgroundColor: '#ffffff', // 确保导出图片背景为白
+            tooltip: {
+                trigger: 'item',
+                backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                borderColor: '#ccc',
+                borderWidth: 1,
+                padding: 10,
+                textStyle: { color: '#333', fontSize: 13 },
+                formatter: function (params) {
+                    if (params.name) {
+                        let status = '需提前办理签证';
+                        let color = '#ccc';
+                        let note = '';
+                        
+                        if (specialNotes[params.name]) {
+                            note = `<div style="margin-top:4px; color:#666; font-size:12px;">⚠️ ${specialNotes[params.name]}</div>`;
+                        }
+
+                        if (params.data && params.data.region) {
+                            status = params.data.region;
+                            if(status.includes('免签')) color = '#FFC107';
+                            if(status.includes('落地签')) color = '#2196F3';
+                            if(status.includes('中国')) color = '#FF5252';
+                        }
+                        
+                        return `
+                            <div style="font-weight:bold; font-size:15px; margin-bottom:5px;">${params.name}</div>
+                            <div style="display:flex; align-items:center;">
+                                <span style="display:inline-block; width:10px; height:10px; border-radius:50%; background-color:${color}; margin-right:8px;"></span>
+                                ${status}
+                            </div>
+                            ${note}
+                        `;
+                    }
+                    return;
+                }
+            },
+            visualMap: {
+                show: false,
+                type: 'piecewise',
+                pieces: [
+                    {value: 1, label: '免签', color: '#FFC107'},
+                    {value: 2, label: '落地签', color: '#2196F3'},
+                    {value: 100, label: '中国', color: '#FF5252'}
+                ]
+            },
+            geo: {
+                map: 'world',
+                roam: true,
+                zoom: 1.2,
+                label: {
+                    emphasis: { show: false }
+                },
+                itemStyle: {
+                    normal: {
+                        areaColor: '#ECEFF1',
+                        borderColor: '#B0BEC5',
+                        borderWidth: 0.5
+                    },
+                    emphasis: {
+                        areaColor: '#CFD8DC'
+                    }
+                }
+            },
+            series: [
+                {
+                    name: 'Visa Status',
+                    type: 'map',
+                    geoIndex: 0,
+                    data: dataMap
+                }
+            ]
+        };
+
+        myChart.setOption(option);
+
+        // 保存图片的函数
+        function saveMapImage() {
+            var imgData = myChart.getDataURL({
+                type: 'png',
+                pixelRatio: 2, // 导出高清图
+                backgroundColor: '#fff'
+            });
+            
+            var link = document.createElement('a');
+            link.download = '2026_中国护照免签地图.png';
+            link.href = imgData;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        window.addEventListener('resize', function () {
+            myChart.resize();
+        });
+    </script>
+</body>
+</html>
